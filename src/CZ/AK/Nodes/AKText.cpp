@@ -4,6 +4,7 @@
 #include <CZ/AK/AKTheme.h>
 #include <CZ/AK/AKLog.h>
 #include <CZ/AK/AKApp.h>
+#include <CZ/AK/AKTextDirection.h>
 #include <CZ/Core/Events/CZLayoutEvent.h>
 #include <CZ/Ream/RSurface.h>
 #include <CZ/Ream/RPass.h>
@@ -23,7 +24,7 @@ static void replaceAllInPlace(std::string &dst, const std::string &find, const s
 
 AKText::AKText(const std::string &text, AKNode *parent) noexcept : AKBakeable(parent)
 {
-    m_paragraphStyle.setTextDirection(skia::textlayout::TextDirection::kLtr);
+    // The paragraph direction is resolved from direction() every time the paragraph is rebuilt
     setTextStyle(theme()->DefaultTextStyle);
     setText(text);
     setTextColor(AKTheme::Text);
@@ -141,6 +142,33 @@ bool AKText::setLineHeight(SkScalar lineHeight) noexcept
     m_textStyle.setHeight(lineHeight);
     applyStyleChange(CHLineHeight);
     return true;
+}
+
+bool AKText::setDirection(Direction direction) noexcept
+{
+    if (m_direction == direction)
+        return false;
+
+    m_direction = direction;
+    addChange(CHParagraphStyle);
+    updateDimensions();
+    return true;
+}
+
+bool AKText::isRTL() const noexcept
+{
+    switch (m_direction)
+    {
+    case Direction::LTR:
+        return false;
+    case Direction::RTL:
+        return true;
+    case Direction::Auto:
+        break;
+    }
+
+    auto app { AKApp::Get() };
+    return AKTextDirection::firstStrongIsRTL(m_skText, app && app->layoutDirection() == YGDirectionRTL);
 }
 
 void AKText::applyStyleChange(Change change) noexcept
@@ -334,6 +362,7 @@ void AKText::updateCodePointByteOffsets() noexcept
 
 void AKText::updateParagraph() noexcept
 {
+    m_paragraphStyle.setTextDirection(isRTL() ? skia::textlayout::TextDirection::kRtl : skia::textlayout::TextDirection::kLtr);
     m_builder = skia::textlayout::ParagraphBuilderImpl::make(m_paragraphStyle, AKApp::Get()->fontCollection());
 
     const size_t A { 0 };

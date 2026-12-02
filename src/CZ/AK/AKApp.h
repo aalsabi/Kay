@@ -7,6 +7,7 @@
 #include <CZ/Core/Cuarzo.h>
 #include <CZ/Ream/Ream.h>
 #include <CZ/skia/modules/skparagraph/include/FontCollection.h>
+#include <yoga/Yoga.h>
 
 /**
  * @brief Core application class.
@@ -81,6 +82,30 @@ public:
      * @brief Sets the clipboard implementation (called by the windowing layer, e.g. Marco).
      */
     void setClipboard(std::shared_ptr<AKClipboard> clipboard) noexcept { m_clipboard = std::move(clipboard); }
+
+    /**
+     * @brief The direction in which layouts flow: YGDirectionLTR or YGDirectionRTL.
+     *
+     * Taken at startup from SystemLayoutDirection(). It is the owner direction of every root
+     * layout, so an RTL app mirrors flex rows (and Start/End edges) unless a node sets its own
+     * with AKLayout::setDirection(). Neutral text (digits, punctuation) also follows it.
+     *
+     * @note Set it before the first AKScene::render(): changing it later doesn't re-layout
+     *       scenes that already exist.
+     */
+    YGDirection layoutDirection() const noexcept { return m_layoutDirection; }
+
+    /** @brief Sets layoutDirection(). Anything other than YGDirectionRTL means YGDirectionLTR. */
+    void setLayoutDirection(YGDirection direction) noexcept { m_layoutDirection = direction == YGDirectionRTL ? YGDirectionRTL : YGDirectionLTR; }
+
+    /**
+     * @brief The layout direction implied by the environment.
+     *
+     * AK_LAYOUT_DIRECTION=rtl|ltr overrides everything (handy for testing). Otherwise the language
+     * of LC_ALL, LC_MESSAGES or LANG (the first one that is set) decides: Arabic, Hebrew, Persian,
+     * Urdu, Pashto, Sindhi, Uyghur, Yiddish, Divehi and Central Kurdish are RTL, everything else LTR.
+     */
+    static YGDirection SystemLayoutDirection() noexcept;
 protected:
     bool event(const CZEvent &event) noexcept override;
 private:
@@ -95,6 +120,7 @@ private:
     sk_sp<SkFontMgr> m_fontManager;
     sk_sp<skia::textlayout::FontCollection> m_fontCollection;
     std::shared_ptr<AKClipboard> m_clipboard;
+    YGDirection m_layoutDirection { YGDirectionLTR };
 };
 
 #endif // CZ_AKAPPLICATION_H

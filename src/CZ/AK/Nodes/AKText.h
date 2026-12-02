@@ -50,6 +50,19 @@ public:
         CHLast ///< Marker for subclass chaining.
     };
 
+    /** @brief Base direction of the paragraph. */
+    enum class Direction
+    {
+        /// Follows the first strong character of text(); neutral-only text follows AKApp::layoutDirection(). Default.
+        Auto,
+
+        /// Always left-to-right.
+        LTR,
+
+        /// Always right-to-left.
+        RTL
+    };
+
     /**
      * @brief Constructs the node with the given UTF-8 text.
      *
@@ -119,6 +132,19 @@ public:
      */
     void setTruncates(bool truncates) noexcept;
     bool truncates() const noexcept;
+
+    /**
+     * @brief Sets the base direction of the paragraph (see Direction).
+     *
+     * The base direction decides the order of mixed text (Arabic with Latin words, numbers or
+     * punctuation) and which side the text starts from. Glyph shaping and the order of the
+     * characters inside each run don't depend on it.
+     */
+    bool setDirection(Direction direction) noexcept;
+    Direction direction() const noexcept { return m_direction; }
+
+    /** @brief Whether the paragraph is laid out right-to-left now (direction() resolved against text()). */
+    bool isRTL() const noexcept;
 
     /** @brief Line height (as a multiple of the font size; only applied when height override is on). */
     bool setLineHeight(SkScalar lineHeight) noexcept;
@@ -192,6 +218,7 @@ protected:
     std::unique_ptr<skia::textlayout::ParagraphBuilder> m_builder;
     std::unique_ptr<skia::textlayout::Paragraph> m_paragraph;
     size_t m_selection[2] { 0, 0 };
+    Direction m_direction { Direction::Auto };
 };
 
 #endif // CZ_AKTEXT_H

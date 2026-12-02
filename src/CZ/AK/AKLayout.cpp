@@ -66,6 +66,23 @@ void AKLayout::checkIsDirty() noexcept
         m_akNode.addChange(AKNode::CHLayout);
 }
 
+// The direction a node is laid out under: its parent's resolved direction once it has one,
+// else (a root, or a parent that wasn't laid out yet) the app's. A node can still override it
+// with its own style direction (AKLayout::setDirection()).
+static YGDirection ownerDirectionFor(const AKNode &node) noexcept
+{
+    if (const AKNode *parent { node.parent() })
+    {
+        const YGDirection direction { parent->layout().calculatedDirection() };
+
+        if (direction == YGDirectionLTR || direction == YGDirectionRTL)
+            return direction;
+    }
+
+    auto app { AKApp::Get() };
+    return app ? app->layoutDirection() : YGDirectionLTR;
+}
+
 void AKLayout::apply(bool calculate, bool updateRoot) noexcept
 {
     if (m_akNode.parent())
@@ -75,7 +92,7 @@ void AKLayout::apply(bool calculate, bool updateRoot) noexcept
                 m_node,
                 m_akNode.parent()->layout().calculatedWidth(),
                 m_akNode.parent()->layout().calculatedHeight(),
-                YGDirectionInherit);
+                ownerDirectionFor(m_akNode));
 
         applyTree(&m_akNode);
     }
@@ -86,7 +103,7 @@ void AKLayout::apply(bool calculate, bool updateRoot) noexcept
                 m_node,
                 YGUndefined,
                 YGUndefined,
-                YGDirectionInherit);
+                ownerDirectionFor(m_akNode));
 
         YGNodeSetHasNewLayout(m_node, false);
 
@@ -110,7 +127,7 @@ void AKLayout::calculate() noexcept
             m_akNode.parent()->layout().m_node,
             m_akNode.parent()->layout().calculatedWidth(),
             m_akNode.parent()->layout().calculatedHeight(),
-            YGDirectionInherit);
+            ownerDirectionFor(*m_akNode.parent()));
     }
     else
     {
@@ -118,7 +135,7 @@ void AKLayout::calculate() noexcept
             m_node,
             YGUndefined,
             YGUndefined,
-            YGDirectionInherit);
+            ownerDirectionFor(m_akNode));
     }
 }
 

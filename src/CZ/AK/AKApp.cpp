@@ -10,12 +10,60 @@
 #include <CZ/skia/ports/SkFontMgr_fontconfig.h>
 #include <CZ/AssetBroker/ABGenerators.h>
 
+#include <cctype>
+#include <cstdlib>
+#include <cstring>
+#include <strings.h>
+#include <string>
+
 using namespace CZ;
 
 static std::weak_ptr<AKApp> s_app;
 
+YGDirection AKApp::SystemLayoutDirection() noexcept
+{
+    if (const char *forced { std::getenv("AK_LAYOUT_DIRECTION") })
+    {
+        if (strcasecmp(forced, "rtl") == 0)
+            return YGDirectionRTL;
+
+        if (strcasecmp(forced, "ltr") == 0)
+            return YGDirectionLTR;
+    }
+
+    const char *locale { nullptr };
+
+    for (const char *name : { "LC_ALL", "LC_MESSAGES", "LANG" })
+    {
+        const char *value { std::getenv(name) };
+
+        if (value && *value)
+        {
+            locale = value;
+            break;
+        }
+    }
+
+    if (!locale)
+        return YGDirectionLTR;
+
+    // The language is the leading letters: "ar_SA.UTF-8" -> "ar", "ckb_IQ" -> "ckb"
+    std::string language;
+
+    for (const char *p { locale }; *p && std::isalpha(static_cast<unsigned char>(*p)); p++)
+        language += static_cast<char>(std::tolower(static_cast<unsigned char>(*p)));
+
+    for (const char *rtl : { "ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "dv", "ckb" })
+        if (language == rtl)
+            return YGDirectionRTL;
+
+    return YGDirectionLTR;
+}
+
 AKApp::AKApp(std::shared_ptr<CZCore> cuarzo, std::shared_ptr<RCore> ream) noexcept : m_cuarzo(cuarzo), m_ream(ream)
 {
+    m_layoutDirection = SystemLayoutDirection();
+
     m_fontManager = SkFontMgr_New_FontConfig(nullptr);
     assert("Failed to create the font manager" && m_fontManager);
     m_fontCollection = sk_make_sp<skia::textlayout::FontCollection>();
