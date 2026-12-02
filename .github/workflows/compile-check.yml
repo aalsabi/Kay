@@ -59,6 +59,13 @@ jobs:
 
       - name: Build the RTL demo
         run: |
+          find /opt/rtl -name '*.pc' | sort
+          PCDIRS="$(find /opt/rtl -name '*.pc' -printf '%h\n' | sort -u | paste -sd:)"
+          [ -n "$PCDIRS" ] || { echo "no .pc files were installed under /opt/rtl"; exit 1; }
+          export PKG_CONFIG_PATH="$PCDIRS"
+          echo "cz-kay cflags: $(pkg-config --cflags cz-kay)"
+          pkg-config --cflags cz-kay | grep -q /opt/rtl || { echo "cz-kay still resolves to the system package"; exit 1; }
+          grep -q setDirection /opt/rtl/include/CZ/AK/Nodes/AKText.h || { echo "patched AKText.h not installed"; find /opt/rtl -name AKText.h; exit 1; }
           cd tests/rtl-demo
           meson setup build-demo
           ninja -C build-demo
