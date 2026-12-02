@@ -1,7 +1,9 @@
 name: compile-check
 
-# Compiles Kay against the Cuarzo -dev packages of the Debian 13 repository and runs the
-# header-only text-direction test. No display or GPU: this checks that the code builds, not how it looks.
+# Builds Kay (patched) against the Cuarzo -dev packages of the Debian 13 repository, rebuilds Marco
+# against it (Marco holds Kay objects by value, so it has to match), builds tests/rtl-demo and uploads
+# everything as an artifact to run inside the Cuarzo session. No display or GPU here: this checks
+# that the code builds, not how it looks.
 on:
   push:
   workflow_dispatch:
@@ -10,6 +12,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container: debian:trixie
+    env:
+      PKG_CONFIG_PATH: /opt/rtl/lib/x86_64-linux-gnu/pkgconfig:/opt/rtl/share/pkgconfig
     steps:
       - name: Tools
         run: |
@@ -28,7 +32,7 @@ jobs:
 
       - name: Build dependencies
         run: |
-          apt-get install -y --no-install-recommends libcz-kay-dev libicu-dev libxkbcommon-dev
+          apt-get install -y --no-install-recommends libcz-kay-dev libcz-marco-dev libcz-xdgkit-dev libicu-dev libxkbcommon-dev libwayland-dev wayland-protocols
           dpkg -l | grep -Ei 'libcz-|cz-' | awk '{print $2, $3}'
 
       - uses: actions/checkout@v4
@@ -38,7 +42,35 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Isrc tests/AKTextDirectionTest.cpp -o /tmp/direction-test
           /tmp/direction-test
 
-      - name: Build Kay
+      - name: Build and install Kay into /opt/rtl
         run: |
-          meson setup build -Dbuild_examples=false
+          meson setup build --prefix=/opt/rtl -Dbuild_examples=false
           ninja -C build
+          ninja -C build install
+
+      - name: Build and install Marco (same commit as the installed package) against the patched Kay
+        run: |
+          git clone https://github.com/CuarzoSoftware/marco /tmp/marco
+          git -C /tmp/marco checkout 35daa68
+          cd /tmp/marco
+          meson setup build --prefix=/opt/rtl -Dbuild_examples=false
+          ninja -C build
+          ninja -C build install
+
+      - name: Build the RTL demo
+        run: |
+          cd tests/rtl-demo
+          meson setup build-demo
+          ninja -C build-demo
+          install -D build-demo/rtl-demo /opt/rtl/bin/rtl-demo
+          install -D run-demo.sh /opt/rtl/bin/run-demo.sh
+
+      - name: Package
+        run: |
+          { echo "kay commit: $GITHUB_SHA"; echo "marco commit: 35daa68"; dpkg -l | grep -Ei 'libcz-|cz-' | awk '{print $2, $3}'; } > /opt/rtl/VERSIONS.txt
+          tar -C / -czf /tmp/rtl-demo.tar.gz opt/rtl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtl-demo
+          path: /tmp/rtl-demo.tar.gz
