@@ -77,7 +77,7 @@ jobs:
           ldd /opt/rtl/bin/rtl-demo | grep -E 'cz-(kay|marco)'
           ldd /opt/rtl/bin/rtl-demo | grep -E 'cz-(kay|marco)' | grep -v /opt/rtl && { echo "demo resolves a system library"; exit 1; } || true
           nm -DC --defined-only /opt/rtl/lib64/libcz-kay.so | grep -m3 'AKText::setDirection'
-          nm -DC --defined-only /opt/rtl/lib64/libcz-kay.so | grep -q 'AKApp::layoutDirection' || { echo "libcz-kay lacks layoutDirection"; exit 1; }
+          nm -DC --defined-only /opt/rtl/lib64/libcz-kay.so | grep -q 'AKApp::SystemLayoutDirection' || { echo "libcz-kay lacks SystemLayoutDirection"; exit 1; }
 
       - name: Package
         run: |
