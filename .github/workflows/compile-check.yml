@@ -13,7 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:trixie
     env:
-      PKG_CONFIG_PATH: /opt/rtl/lib/x86_64-linux-gnu/pkgconfig:/opt/rtl/share/pkgconfig
+      # Meson installs into lib64 here. CPATH puts the patched headers ahead of the system package's,
+      # because the code includes <CZ/AK/...> and the .pc files only add /opt/rtl/include/CZ.
+      PKG_CONFIG_PATH: /opt/rtl/lib64/pkgconfig
+      CPATH: /opt/rtl/include
+      LIBRARY_PATH: /opt/rtl/lib64
+      LD_LIBRARY_PATH: /opt/rtl/lib64
     steps:
       - name: Tools
         run: |
@@ -59,18 +64,20 @@ jobs:
 
       - name: Build the RTL demo
         run: |
-          find /opt/rtl -name '*.pc' | sort
-          PCDIRS="$(find /opt/rtl -name '*.pc' -printf '%h\n' | sort -u | paste -sd:)"
-          [ -n "$PCDIRS" ] || { echo "no .pc files were installed under /opt/rtl"; exit 1; }
-          export PKG_CONFIG_PATH="$PCDIRS"
-          echo "cz-kay cflags: $(pkg-config --cflags cz-kay)"
-          pkg-config --cflags cz-kay | grep -q /opt/rtl || { echo "cz-kay still resolves to the system package"; exit 1; }
-          grep -q setDirection /opt/rtl/include/CZ/AK/Nodes/AKText.h || { echo "patched AKText.h not installed"; find /opt/rtl -name AKText.h; exit 1; }
+          grep -q setDirection /opt/rtl/include/CZ/AK/Nodes/AKText.h || { echo "patched AKText.h not installed"; exit 1; }
+          echo "echo '#include <CZ/AK/Nodes/AKText.h>' | g++ -H" ; echo '#include <CZ/AK/Nodes/AKText.h>' | g++ -x c++ -std=c++20 -fsyntax-only -H $(pkg-config --cflags cz-kay) - 2>&1 | grep -m1 'AKText.h'
           cd tests/rtl-demo
           meson setup build-demo
           ninja -C build-demo
           install -D build-demo/rtl-demo /opt/rtl/bin/rtl-demo
           install -D run-demo.sh /opt/rtl/bin/run-demo.sh
+
+      - name: Check that the binaries use the patched libraries
+        run: |
+          ldd /opt/rtl/bin/rtl-demo | grep -E 'cz-(kay|marco)'
+          ldd /opt/rtl/bin/rtl-demo | grep -E 'cz-(kay|marco)' | grep -v /opt/rtl && { echo "demo resolves a system library"; exit 1; } || true
+          nm -DC --defined-only /opt/rtl/lib64/libcz-kay.so | grep -m3 'AKText::setDirection'
+          nm -DC --defined-only /opt/rtl/lib64/libcz-kay.so | grep -q 'AKApp::layoutDirection' || { echo "libcz-kay lacks layoutDirection"; exit 1; }
 
       - name: Package
         run: |

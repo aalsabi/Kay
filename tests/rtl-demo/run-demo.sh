@@ -12,7 +12,7 @@ if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
   export WAYLAND_DISPLAY="$sock"
 fi
 
-export LD_LIBRARY_PATH="/opt/rtl/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="/opt/rtl/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export AK_LAYOUT_DIRECTION="$direction"
 echo "Wayland: $WAYLAND_DISPLAY   direction: $direction"
 exec /opt/rtl/bin/rtl-demo
