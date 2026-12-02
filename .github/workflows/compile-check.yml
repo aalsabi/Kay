@@ -1,0 +1,44 @@
+name: compile-check
+
+# Compiles Kay against the Cuarzo -dev packages of the Debian 13 repository and runs the
+# header-only text-direction test. No display or GPU: this checks that the code builds, not how it looks.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl gnupg git g++ meson ninja-build pkg-config
+
+      - name: Add the Cuarzo repository
+        run: |
+          install -d -m 0755 /etc/apt/keyrings
+          URL=https://download.opensuse.org/repositories/home:/ehopperdietzel:/cuarzo/Debian_13
+          curl -fsSL -o /tmp/cuarzo.key "$URL/Release.key"
+          gpg --show-keys --with-fingerprint /tmp/cuarzo.key
+          gpg --dearmor -o /etc/apt/keyrings/cuarzo.gpg /tmp/cuarzo.key
+          echo "deb [signed-by=/etc/apt/keyrings/cuarzo.gpg] $URL/ /" > /etc/apt/sources.list.d/cuarzo.list
+          apt-get update
+
+      - name: Build dependencies
+        run: |
+          apt-get install -y --no-install-recommends libcz-kay-dev libicu-dev libxkbcommon-dev
+          dpkg -l | grep -Ei 'libcz-|cz-' | awk '{print $2, $3}'
+
+      - uses: actions/checkout@v4
+
+      - name: Text direction test
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Isrc tests/AKTextDirectionTest.cpp -o /tmp/direction-test
+          /tmp/direction-test
+
+      - name: Build Kay
+        run: |
+          meson setup build -Dbuild_examples=false
+          ninja -C build
