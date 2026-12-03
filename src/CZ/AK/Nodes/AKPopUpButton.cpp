@@ -18,8 +18,8 @@ AKPopUpButton::AKPopUpButton(const std::vector<std::string> &items, AKNode *pare
     layout().setFlexDirection(YGFlexDirectionRow);
     layout().setAlignItems(YGAlignCenter);
     layout().setHeight(Height);
-    layout().setPadding(YGEdgeLeft, 7.f);
-    layout().setPadding(YGEdgeRight, 3.f);
+    layout().setPadding(YGEdgeStart, 7.f);
+    layout().setPadding(YGEdgeEnd, 3.f);
     layout().setGap(YGGutterColumn, 2.f);
     layout().setFlexShrink(0.f);
     setCursor(CZCursorShape::Default);

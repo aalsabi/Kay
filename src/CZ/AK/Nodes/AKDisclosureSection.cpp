@@ -51,7 +51,7 @@ AKDisclosureSection::Header::Header(AKDisclosureSection &section) noexcept :
     layout().setFlexShrink(0.f);
     layout().setMargin(YGEdgeHorizontal, HeaderInset);
     layout().setMargin(YGEdgeVertical, 2.f);
-    layout().setPadding(YGEdgeLeft, 2.f);
+    layout().setPadding(YGEdgeStart, 2.f);
     layout().setGap(YGGutterColumn, 1.f);
     setCursor(CZCursorShape::Default);
 }

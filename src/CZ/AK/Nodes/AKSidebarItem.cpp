@@ -66,7 +66,7 @@ AKIconButton *AKSidebarItem::setAccessory(const std::string &iconName) noexcept
     if (!m_accessory)
     {
         m_accessory = std::make_unique<AKIconButton>(iconName, Int32(TileSize), this);
-        m_accessory->layout().setMarginAuto(YGEdgeLeft); // At the trailing end
+        m_accessory->layout().setMarginAuto(YGEdgeStart); // At the trailing end
         m_accessory->onClick.subscribe(this, [this](const auto &){ onAccessoryClicked.notify(); });
     }
     else

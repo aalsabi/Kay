@@ -43,8 +43,8 @@ void AKButton::init() noexcept
     layout().setHeight(32);
     layout().setMinHeight(32);
     layout().setMaxHeight(32);
-    layout().setPadding(YGEdgeLeft, 12);
-    layout().setPadding(YGEdgeRight, 12);
+    layout().setPadding(YGEdgeStart, 12);
+    layout().setPadding(YGEdgeEnd, 12);
     layout().setGap(YGGutterAll, 8);
     setBorderRadius(10);
     setStrokeWidth(0); // solid, borderless

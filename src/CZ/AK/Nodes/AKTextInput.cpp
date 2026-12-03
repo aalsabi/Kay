@@ -34,11 +34,11 @@ AKTextInput::AKTextInput(const std::string &placeholderText, AKNode *parent) noe
     placeholder.setInputRegion(&empty);
     placeholder.setFontSize(FontSize);
     placeholder.layout().setPositionType(YGPositionTypeAbsolute);
-    placeholder.layout().setPosition(YGEdgeLeft, PaddingX);
+    placeholder.layout().setPosition(YGEdgeStart, PaddingX);
     placeholder.setText(placeholderText);
 
     // Closer to the right edge than the text is to the left one
-    visibilityToggle.layout().setMargin(YGEdgeRight, -4.f);
+    visibilityToggle.layout().setMargin(YGEdgeEnd, -4.f);
     visibilityToggle.setCursor(CZCursorShape::Default);
     visibilityToggle.setVisible(false);
     visibilityToggle.onClick.subscribe(this, [this](const CZPointerButtonEvent &){

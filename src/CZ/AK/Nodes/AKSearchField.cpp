@@ -17,8 +17,8 @@ AKSearchField::AKSearchField(const std::string &placeholderText, AKNode *parent)
     layout().setAlignItems(YGAlignCenter);
     layout().setHeight(Height);
     layout().setFlexShrink(0.f);
-    layout().setPadding(YGEdgeLeft, 7.f);
-    layout().setPadding(YGEdgeRight, 6.f);
+    layout().setPadding(YGEdgeStart, 7.f);
+    layout().setPadding(YGEdgeEnd, 6.f);
     layout().setGap(YGGutterColumn, 5.f);
     enableChildrenClipping(true);
     setCursor(CZCursorShape::Text);
@@ -39,7 +39,7 @@ AKSearchField::AKSearchField(const std::string &placeholderText, AKNode *parent)
     placeholder.setInputRegion(&empty);
     placeholder.setFontSize(FontSize);
     placeholder.layout().setPositionType(YGPositionTypeAbsolute);
-    placeholder.layout().setPosition(YGEdgeLeft, 7.f + 16.f + 5.f);
+    placeholder.layout().setPosition(YGEdgeStart, 7.f + 16.f + 5.f);
     placeholder.setText(placeholderText);
 
     // Clicks on it reach the field (see pointerButtonEvent()).

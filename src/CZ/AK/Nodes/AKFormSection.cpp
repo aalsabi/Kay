@@ -16,7 +16,7 @@ AKFormSection::AKFormSection(const std::string &titleText, AKNode *parent) noexc
     title.setFontSize(13.f);
     title.setFontStyle(SkFontStyle(SkFontStyle::kBold_Weight, SkFontStyle::kNormal_Width, SkFontStyle::kUpright_Slant));
     title.setTextColor(AKTheme::Label);
-    title.layout().setMargin(YGEdgeLeft, AKFormRow::Padding);
+    title.layout().setMargin(YGEdgeStart, AKFormRow::Padding);
     setTitle(titleText);
 
     card.onChildAdded.subscribe(this, [this](AKNode*, AKNode*){ updateSeparators(); });

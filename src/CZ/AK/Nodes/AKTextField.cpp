@@ -57,8 +57,8 @@ AKTextField::AKTextField(AKNode *parent) noexcept : AKContainer(YGFlexDirection:
     SkRegion empty;
     m_hThreePatch.setInputRegion(&empty);
     m_hThreePatch.layout().setFlex(1.f);
-    m_hThreePatch.layout().setPadding(YGEdgeLeft, AKTheme::TextFieldPadding.left());
-    m_hThreePatch.layout().setPadding(YGEdgeRight, AKTheme::TextFieldPadding.right());
+    m_hThreePatch.layout().setPadding(YGEdgeStart, AKTheme::TextFieldPadding.left());
+    m_hThreePatch.layout().setPadding(YGEdgeEnd, AKTheme::TextFieldPadding.right());
     m_hThreePatch.layout().setPadding(YGEdgeTop, AKTheme::TextFieldPadding.top());
     m_hThreePatch.layout().setPadding(YGEdgeBottom, AKTheme::TextFieldPadding.bottom());
     m_hThreePatch.setSideSrcRect(AKTheme::TextFieldRoundHThreePatchSideSrcRect);

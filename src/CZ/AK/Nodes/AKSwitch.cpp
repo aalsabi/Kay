@@ -77,7 +77,7 @@ void AKSwitch::setProgress(SkScalar progress) noexcept
 {
     m_progress = progress;
     const SkScalar knobSize { Height - 2.f * Inset };
-    knob.layout().setPosition(YGEdgeLeft, Inset + (Width - knobSize - 2.f * Inset) * progress);
+    knob.layout().setPosition(YGEdgeStart, Inset + (Width - knobSize - 2.f * Inset) * progress);
     updateColors();
 }
 

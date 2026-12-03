@@ -18,7 +18,7 @@ AKSidebarSection::AKSidebarSection(AKSidebarList &list, const std::string &title
     titleText.setTextColor(AKTheme::TertiaryLabel);
 
     // Aligned with the rows' icons, at the bottom of its row
-    titleText.layout().setMargin(YGEdgeLeft, 8.f);
+    titleText.layout().setMargin(YGEdgeStart, 8.f);
     titleText.layout().setMargin(YGEdgeTop, TitleHeight - TitleFontSize * 1.3f - 4.f);
     titleText.layout().setMargin(YGEdgeBottom, 4.f);
     setTitle(title);
